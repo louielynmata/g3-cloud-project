@@ -19,7 +19,7 @@ OUTPUT_PATH = Path('output')
 
 # Constants
 TEXT_COLS = ["Diet_type", "Recipe_name", "Cuisine_type"]
-MARCRO_COLS = ["Protein(g)", "Carbs(g)", "Fat(g)"]
+MACRO_COLS = ["Protein(g)", "Carbs(g)", "Fat(g)"]
 SEPARATOR = "-------------------------\n"
 
 
@@ -47,7 +47,7 @@ def validate_columns(df):
     Raises a ValueError if any required columns are missing.
     Makes debugging easier.
     """
-    required = TEXT_COLS + MARCRO_COLS
+    required = TEXT_COLS + MACRO_COLS
     missing = [col for col in required if col not in df.columns]
 
     if missing:
@@ -63,7 +63,7 @@ def clean_numeric_data(df):
     Cleans the numeric data in the DataFrame by converting to numeric types and filling missing values.
     """
     # Convert macros to numeric, coercing errors to NaN
-    for col in MARCRO_COLS:
+    for col in MACRO_COLS:
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
     # Fill NaNs/missing columns with the MEAN of the column
@@ -95,7 +95,7 @@ def compute_avg_macros_by_diet(df):
     Compute the average macronutrient content for each diet type.
     Returns a DataFrame with the average Protein, Carbs, and Fat for each diet type.
     """
-    avg_macros = df.groupby('Diet_type')[MARCRO_COLS].mean()
+    avg_macros = df.groupby('Diet_type')[MACRO_COLS].mean()
     return avg_macros
 
 
@@ -110,7 +110,7 @@ def compute_top_5_protein_by_diet(df):
         df.sort_values('Protein(g)', ascending=False)
         .groupby('Diet_type', as_index=False)
         .head(5)
-        .loc[:, ['Diet_type', 'Recipe_name', 'Protein(g)']]
+        .loc[:, ['Diet_type', 'Recipe_name', 'Cuisine_type'] + MACRO_COLS]
     )
     return top_protein
 
@@ -149,7 +149,7 @@ def ensure_output_dir():
     OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
 
-def save_bar_chart_avg_macroos(avg_macros):
+def save_bar_chart_avg_macros(avg_macros):
     """
     Bar chart: Average macros by Diet_type.
     Seaborn barplot shows aggregated values (mean by default). :contentReference[oaicite:14]{index=14}
@@ -167,13 +167,14 @@ def save_bar_chart_avg_macroos(avg_macros):
     plt.figure(figsize=(12, 6))
     sns.barplot(data=plot_df, x="Diet_type", y="Average_grams", hue="Macro")
     plt.title("Average Macronutrients by Diet Type")
-    plt.ylabel("Average Grams")
+    plt.ylabel("Average Grams (g)")
     plt.xlabel("Diet Type")
     plt.legend(title="Macronutrient")
+    plt.xticks(rotation=45, ha="right")
     plt.tight_layout()
 
     # Save the plot to the output directory
-    plt.savefig(OUTPUT_PATH / "avg_macros_by_diet.png")
+    plt.savefig(OUTPUT_PATH / "avg_macros_by_diet_bar.png")
     plt.close()  # Close the plot to free memory
 
 
@@ -252,7 +253,7 @@ def main():
     top_cuisine.to_csv(OUTPUT_PATH / 'most_common_cuisine_by_diet.csv', index=False)
 
     # Task 1 - Visualizations
-    save_bar_chart_avg_macroos(avg_macros)
+    save_bar_chart_avg_macros(avg_macros)
     save_heatmap_avg_macros(avg_macros)
     save_scatter_top_protein(top_protein)
 
@@ -261,12 +262,12 @@ def main():
     print(SEPARATOR)
     print("Nutritional Insights Summary")
     print(SEPARATOR)
-    print(f"Diet with highest average protein: {best_diet} ({best_avg_protein:.2f} g)")
-    print(f"Saved outputs to: {OUTPUT_DIR.resolve()}")
+    print(f"Diet with highest average protein: {best_diet} ({best_value:.2f} g)")
+    print(f"Saved outputs to: {OUTPUT_PATH.resolve()}")
     print("Generated files:")
     print("- avg_macros_by_diet.csv")
     print("- top_5_protein_by_diet.csv")
-    print("- top_cuisine_by_diet.csv")
+    print("- most_common_cuisine_by_diet.csv")
     print("- avg_macros_by_diet_bar.png")
     print("- avg_macros_heatmap.png")
     print("- top_protein_scatter.png")

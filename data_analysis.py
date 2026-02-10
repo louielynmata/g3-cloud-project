@@ -260,6 +260,7 @@ def main():
 
     # Console output for docker logs and screenshots
     print(SEPARATOR)
+    print("Group 3 - Assignment 1")
     print("Nutritional Insights Summary")
     print(SEPARATOR)
     print(f"Diet with highest average protein: {best_diet} ({best_value:.2f} g)")

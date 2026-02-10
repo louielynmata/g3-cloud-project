@@ -1,0 +1,9 @@
+version: "3.9"
+
+services:
+  diet-analysis:
+    image: diet-analysis
+    build: .
+    container_name: diet-analysis
+    volumes:
+      - ./output:/app/output

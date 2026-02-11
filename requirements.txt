@@ -3,3 +3,8 @@
 # azure-monitor-opentelemetry
 
 azure-functions
+pandas
+matplotlib
+seaborn
+pytest
+flake8

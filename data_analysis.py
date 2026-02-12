@@ -234,6 +234,9 @@ def main():
     # Validate early
     validate_columns(df)
 
+    #Improvement Task 5: keep only the columns we actually use
+    df = df[TEXT_COLS + MACRO_COLS]
+
     # Clean data
     df = clean_numeric_data(df)
 

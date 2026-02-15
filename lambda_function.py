@@ -5,9 +5,11 @@ import json
 import os
 
 def process_nutritional_data_from_azurite():
-    connect_str = "AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;AccountName=devstoreaccount1;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;QueueEndpoint=http://127.0.0.1:10001/devstoreaccount1;TableEndpoint=http://127.0.0.1:10002/devstoreaccount1;"
+    CONNECT_STR = os.getenv("AZURITE_CONNECTION_STRING")
+    if not CONNECT_STR:
+        raise RuntimeError("AZURITE_CONNECTION_STRING is not set")
 
-    blob_service_client = BlobServiceClient.from_connection_string(connect_str)
+    blob_service_client = BlobServiceClient.from_connection_string(CONNECT_STR)
 
     container_name = "datasets"
     blob_name = "All_Diets.csv"

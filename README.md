@@ -45,29 +45,29 @@ Analyze the dataset to calculate and visualize key nutritional statistics and in
 
 ### Data Processing (Python in Ubuntu VM using Pandas)
 
-- [ ] Calculate the average macronutrient content (protein, carbs, fat) for each diet type.
-- [ ] Identify the top 5 protein-rich recipes for each diet type.
-- [ ] Find the diet type with the highest protein content across all recipes.
-- [ ] Identify the most common cuisines for each diet type.
-- [ ] Create new metrics:
-  - [ ] protein-to-carbs ratio per recipe
-  - [ ] carbs-to-fat ratio per recipe
-- [ ] Clean the data by handling missing values (e.g., null entries in protein, carbs, or fat).
+- [x] Calculate the average macronutrient content (protein, carbs, fat) for each diet type.
+- [x] Identify the top 5 protein-rich recipes for each diet type.
+- [x] Find the diet type with the highest protein content across all recipes.
+- [x] Identify the most common cuisines for each diet type.
+- [x] Create new metrics:
+  - [x] protein-to-carbs ratio per recipe
+  - [x] carbs-to-fat ratio per recipe
+- [x] Clean the data by handling missing values (e.g., null entries in protein, carbs, or fat).
 
 ### Visualizations (Matplotlib or Seaborn)
 
-- [ ] Bar charts: average macronutrients (Protein, Carbs, Fat) for each diet type
-- [ ] Heatmaps: relationship between macronutrient content and diet types
-- [ ] Scatter plots: top 5 protein-rich recipes and distribution across cuisines
+- [x] Bar charts: average macronutrients (Protein, Carbs, Fat) for each diet type
+- [x] Heatmaps: relationship between macronutrient content and diet types
+- [x] Scatter plots: top 5 protein-rich recipes and distribution across cuisines
 
 ### Deliverables
 
-- [ ] `data_analysis.py` (Python script)
-- [ ] Screenshots or embedded images of bar charts, heatmaps, and scatter plots
-- [ ] Screenshots **with date and time visible** capturing:
-  - [ ] data processing
-  - [ ] calculations
-  - [ ] visualizations
+- [x] `data_analysis.py` (Python script)
+- [x] Screenshots or embedded images of bar charts, heatmaps, and scatter plots
+- [x] Screenshots **with date and time visible** capturing:
+  - [x] data processing
+  - [x] calculations
+  - [x] visualizations
 
 ---
 
@@ -77,24 +77,24 @@ Containerize your data processing application using Docker and simulate deployme
 
 ### Instructions
 
-- [ ] Write a `Dockerfile` to containerize the Python application (use provided example as starting point).
-- [ ] Build the Docker image locally:
-  - [ ] `docker build -t diet-analysis .`
-- [ ] Run the container locally to verify processing works inside the container:
-  - [ ] `docker run -it diet-analysis`
-- [ ] (Optional) Push to a container registry (simulation):
-  - [ ] Docker Hub, or
-  - [ ] local registry simulation (e.g., Harbor)
-- [ ] Simulate deployment locally:
-  - [ ] run container locally, and/or
-  - [ ] Docker Compose or Kubernetes Minikube (to mimic orchestration)
+- [x] Write a `Dockerfile` to containerize the Python application (use provided example as starting point).
+- [x] Build the Docker image locally:
+  - [x] `docker build -t diet-analysis .`
+- [x] Run the container locally to verify processing works inside the container:
+  - [x] `docker run -it diet-analysis`
+- [x] (Optional) Push to a container registry (simulation):
+  - [x] Docker Hub, or
+  - [x] local registry simulation (e.g., Harbor)
+- [x] Simulate deployment locally:
+  - [x] run container locally, and/or
+  - [x] Docker Compose or Kubernetes Minikube (to mimic orchestration)
 
 ### Deliverables
 
-- [ ] `Dockerfile`
-- [ ] Screenshots **with date and time visible** demonstrating:
-  - [ ] Docker container(s) run locally and process data
-  - [ ] (If used) Docker Compose / Minikube deployment simulation
+- [x] `Dockerfile`
+- [x] Screenshots **with date and time visible** demonstrating:
+  - [x] Docker container(s) run locally and process data
+  - [x] (If used) Docker Compose / Minikube deployment simulation
 
 ---
 
@@ -144,8 +144,8 @@ Automate deployment of your simulated serverless function or containerized appli
 
 ### Instructions
 
-- [ ] Create a GitHub repository to store your code (serverless function, Dockerfile, scripts)
-- [ ] Configure GitHub Actions CI/CD pipeline to:
+- [x] Create a GitHub repository to store your code (serverless function, Dockerfile, scripts)
+- [x] Configure GitHub Actions CI/CD pipeline to:
   - [ ] build Docker image (if using Docker)
   - [ ] run tests/checks on Python code
   - [ ] push image to a Docker registry (local or Docker Hub)
@@ -202,9 +202,9 @@ Zip and submit the following together:
 
 ### 1) Code Files
 
-- [ ] `data_analysis.py` — Python script for data processing and analysis
-- [ ] `lambda_function.py` — Python script for your serverless function (simulated Azure Function)
-- [ ] `Dockerfile` — Dockerfile used to containerize the application
+- [x] `data_analysis.py` — Python script for data processing and analysis
+- [x] `lambda_function.py` — Python script for your serverless function (simulated Azure Function)
+- [x] `Dockerfile` — Dockerfile used to containerize the application
 - [ ] `.github/workflows/deploy.yml` — CI/CD pipeline configuration (GitHub Actions)
 
 ### 2) PDF Report

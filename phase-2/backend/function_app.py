@@ -15,13 +15,34 @@ load_dotenv()
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
 # CORS headers
-def get_cors_headers():
+def get_cors_headers(req: func.HttpRequest):
+    """
+    Dynamically return the correct CORS origin based on the request.
+    Supports multiple allowed origins.
+    """
+
+    allowed_origins = os.environ.get("ALLOWED_ORIGINS", "*")
+
+    # Convert comma-separated string → list
+    allowed_list = [origin.strip() for origin in allowed_origins.split(",")]
+
+    # Get origin from request headers
+    request_origin = req.headers.get("origin")
+
+    # Default fallback
+    origin_to_use = "*"
+
+    # If request origin is in allowed list → allow it
+    if request_origin in allowed_list:
+        origin_to_use = request_origin
+
     return {
-        'Access-Control-Allow-Origin': os.environ.get('ALLOWED_ORIGINS', '*'),
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        'Content-Type': 'application/json'
+        "Access-Control-Allow-Origin": origin_to_use,
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Content-Type": "application/json"
     }
+
 
 @app.route(route="analyze", methods=["GET", "POST", "OPTIONS"])
 def analyze_diets(req: func.HttpRequest) -> func.HttpResponse:
@@ -38,7 +59,7 @@ def analyze_diets(req: func.HttpRequest) -> func.HttpResponse:
     if req.method == 'OPTIONS':
         return func.HttpResponse(
             status_code=204,
-            headers=get_cors_headers()
+            headers=get_cors_headers(req)
         )
     
     try:
@@ -68,7 +89,7 @@ def analyze_diets(req: func.HttpRequest) -> func.HttpResponse:
         return func.HttpResponse(
             json.dumps(response),
             status_code=200,
-            headers=get_cors_headers()
+            headers=get_cors_headers(req)
         )
         
     except Exception as e:
@@ -84,7 +105,7 @@ def analyze_diets(req: func.HttpRequest) -> func.HttpResponse:
         return func.HttpResponse(
             json.dumps(error_response),
             status_code=500,
-            headers=get_cors_headers()
+            headers=get_cors_headers(req)
         )
 
 
@@ -102,5 +123,5 @@ def health_check(req: func.HttpRequest) -> func.HttpResponse:
     return func.HttpResponse(
         json.dumps(health_response),
         status_code=200,
-        headers=get_cors_headers()
+        headers=get_cors_headers(req)
     )

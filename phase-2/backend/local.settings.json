@@ -1,9 +1,15 @@
 {
   "IsEncrypted": false,
   "Values": {
-    "AzureWebJobsStorage": "DefaultEndpointsProtocol=https;AccountName=dietanalysisrg850d;AccountKey=Y35Ew6ajEGSyGLvbpj6Al2peHdrOyljQQM2+F0rbvPFPLlsPs5o1vYQleq37RvQUu4Wo8K/WrpH4+AStGEcScA==;EndpointSuffix=core.windows.net",
+    // "AzureWebJobsStorage": "DefaultEndpointsProtocol=https;AccountName=dietanalysisrg850d;AccountKey=Y35Ew6ajEGSyGLvbpj6Al2peHdrOyljQQM2+F0rbvPFPLlsPs5o1vYQleq37RvQUu4Wo8K/WrpH4+AStGEcScA==;EndpointSuffix=core.windows.net",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+
     "FUNCTIONS_WORKER_RUNTIME": "python",
     "STORAGE_CONNECTION_STRING": "DefaultEndpointsProtocol=https;AccountName=dietanalysis01;AccountKey=K+NPOb0f+gyF6qxGmd6N6C3/kbudLCds6M3F6LMKn+yYwXtBt5gNEtIoEM0jx1WA/12OdIwbfs+L+AStb4YH4g==;EndpointSuffix=core.windows.net",
-    "ALLOWED_ORIGINS": "http://localhost:5173"
+
+    "ALLOWED_ORIGINS": "http://localhost:5173,https://diet-analysis-funct-f9cvfxhsafeufxhu.canadacentral-01.azurewebsites.net",
+
+    "BLOB_CONTAINER_NAME": "diet-files",
+    "BLOB_FILE_NAME": "All_Diets.csv"
   }
 }

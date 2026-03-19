@@ -44,11 +44,11 @@ This repository contains two phases of the project:
 
 ## Contributors
 
-| Name             | GitHub Username                    |
-| ---------------- | ---------------------------------- |
-| Louie Mata       | `@louielynmata`                    |
-| Rocky McGoey     | `@https://github.com/rocky-mcgoey` |
-| Maxwell Anaruagu | `@https://github.com/Maxwell9-9`   |
+| Name             | GitHub Username |
+| ---------------- | --------------- |
+| Louie Mata       | `@louielynmata` |
+| Rocky McGoey     | `@rocky-mcgoey` |
+| Maxwell Anaruagu | `Maxwell9-9`    |
 
 ## Screenshots
 

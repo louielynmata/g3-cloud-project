@@ -69,13 +69,11 @@ Returns analytics data for the dashboard.
 
 ## Contributors
 
-| Name             | GitHub Username                    |
-| ---------------- | ---------------------------------- |
-| Louie Mata       | `@louielynmata`                    |
-| Rocky McGoey     | `@https://github.com/rocky-mcgoey` |
-| Maxwell Anaruagu | `@https://github.com/Maxwell9-9`   |
-
-| Maxwell Anaruagu | `<github-username>` |
+| Name             | GitHub Username |
+| ---------------- | --------------- |
+| Louie Mata       | `@louielynmata` |
+| Rocky McGoey     | `@rocky-mcgoey` |
+| Maxwell Anaruagu | `Maxwell9-9`    |
 
 ## Screenshots
 

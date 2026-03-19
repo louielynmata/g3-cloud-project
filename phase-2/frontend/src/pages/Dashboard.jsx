@@ -8,10 +8,13 @@ import LineChart from "../components/LineChart";
 import PieChart from "../components/PieChart";
 
 export default function Dashboard() {
+  // State var
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // This effect runs once on component mount to load analytics data.
+  // It uses an "ignore" flag to prevent state updates if the component unmounts before the async operation completes.
   useEffect(() => {
     let ignore = false;
 
@@ -43,6 +46,7 @@ export default function Dashboard() {
     };
   }, []);
 
+  // State handling for loading, error, and no data scenarios.
   if (loading)
     return <div className="p-6 text-gray-500">Loading analytics...</div>;
 
@@ -51,6 +55,7 @@ export default function Dashboard() {
   if (!analytics)
     return <div className="p-6 text-gray-500">No analytics available.</div>;
 
+  // MAP for transforming normalized analytics data into chart-friendly formats.
   const barData = {
     labels: analytics.labels,
     datasets: [
@@ -85,6 +90,7 @@ export default function Dashboard() {
     ],
   };
 
+  // Return JSX
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-7xl space-y-6">

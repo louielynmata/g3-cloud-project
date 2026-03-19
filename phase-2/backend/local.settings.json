@@ -10,6 +10,6 @@
     "ALLOWED_ORIGINS": "http://localhost:5173,https://diet-analysis-funct-f9cvfxhsafeufxhu.canadacentral-01.azurewebsites.net",
 
     "BLOB_CONTAINER_NAME": "diet-files",
-    "BLOB_FILE_NAME": "All_Diets.csv"
+    "DATA_FILE_NAME": "All_Diets.csv"
   }
 }

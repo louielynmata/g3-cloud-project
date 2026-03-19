@@ -6,59 +6,45 @@ from io import StringIO
 
 def process_diet_data(csv_content: str):
     """
-    Processes CSV content and returns structured analytics data.
-
-    Expected columns (example):
-    - Diet
-    - Calories
-    - Weight
-    - Protein
-
-    If your dataset uses different names, adjust below.
-
-    Returns:
-        dict
+    Process dataset based on actual columns from your original project.
     """
 
-    # 1. Convert CSV string → pandas DataFrame
     df = pd.read_csv(StringIO(csv_content))
 
-    # --- DEBUG TIP ---
-    # print(df.columns) to inspect real column names if needed
+    # 🔍 DEBUG (keep this for now)
+    print("COLUMNS:", df.columns)
 
-    # Normalize column names (lowercase)
-    df.columns = [col.strip().lower() for col in df.columns]
+    # --- MATCH YOUR REAL DATASET ---
+    diet_col = "Diet_type"
+    protein_col = "Protein(g)"
+    carbs_col = "Carbs(g)"
+    fat_col = "Fat(g)"
 
-    # --- IMPORTANT ---
-    # Adjust these based on your dataset
-    diet_col = "diet"
-    calories_col = "calories"
-    weight_col = "weight"
-    protein_col = "protein"
-
-    # Validate required columns exist
-    required_cols = [diet_col, calories_col, weight_col, protein_col]
+    # Validate required columns
+    required_cols = [diet_col, protein_col, carbs_col, fat_col]
 
     for col in required_cols:
         if col not in df.columns:
             raise Exception(f"Missing column in dataset: {col}")
 
-    # 2. Group by diet
+    # --- CLEAN numeric columns ---
+    for col in [protein_col, carbs_col, fat_col]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    df[[protein_col, carbs_col, fat_col]] = df[
+        [protein_col, carbs_col, fat_col]
+    ].fillna(df[[protein_col, carbs_col, fat_col]].mean())
+
+    # --- GROUP BY DIET ---
     grouped = df.groupby(diet_col)
 
-    # 3. Build labels (unique diets)
     labels = list(grouped.groups.keys())
 
-    # 4. Calories per diet (average)
-    calories_by_diet = grouped[calories_col].mean().round(2).tolist()
+    # Map to your dashboard format
+    calories_by_diet = grouped[carbs_col].mean().round(2).tolist()   # using carbs as proxy
+    weight_trend = grouped[fat_col].mean().round(2).tolist()        # using fat as proxy
+    protein_distribution = grouped[protein_col].mean().round(2).tolist()
 
-    # 5. Weight trend (average weight per diet)
-    weight_trend = grouped[weight_col].mean().round(2).tolist()
-
-    # 6. Protein distribution (sum or avg — choose one)
-    protein_distribution = grouped[protein_col].sum().round(2).tolist()
-
-    # 7. Return structured response
     return {
         "labels": labels,
         "calories_by_diet": calories_by_diet,

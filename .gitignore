@@ -1,0 +1,62 @@
+# =========================
+# GENERAL
+# =========================
+.DS_Store
+Thumbs.db
+*.log
+
+# =========================
+# ENV FILES (IMPORTANT)
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# NODE / FRONTEND (VITE)
+# =========================
+node_modules/
+dist/
+build/
+.vite/
+
+# Vite cache
+.cache/
+
+# =========================
+# PYTHON / FASTAPI BACKEND
+# =========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# =========================
+# TEST / COVERAGE
+# =========================
+coverage/
+*.coverage
+htmlcov/
+
+# =========================
+# IDE / EDITOR
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# OS FILES
+# =========================
+*.swp
+*.swo
+
+# =========================
+# AZURE / CLOUD (SAFEGUARD)
+# =========================
+local.settings.json   # Azure Functions local secrets
+*.azure

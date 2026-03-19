@@ -28,7 +28,7 @@ function normalizeAnalytics(raw) {
 export async function loadAnalytics() {
   const raw = USE_MOCK_ANALYTICS
     ? MOCK_ANALYTICS
-    : await apiRequest("/api/mock-analyze");
+    : await apiRequest("/api/analyze");
 
   return normalizeAnalytics(raw);
 }

@@ -11,7 +11,7 @@ const MOCK_ANALYTICS = {
   execution_time: 120,
 };
 
-const USE_MOCK_ANALYTICS = true;
+const USE_MOCK_ANALYTICS = false; // Set to true to use mock data instead of real API calls
 
 // Normalize backend data once here.
 // UI should prefer camelCase and predictable defaults.

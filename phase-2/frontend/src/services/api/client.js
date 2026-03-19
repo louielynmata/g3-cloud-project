@@ -2,8 +2,10 @@
 // fetch wrapper
 
 // Get base URL from environment var
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
+  /\/$/,
+  "",
+);
 
 // API wrapper
 export const apiRequest = async (endpoint, options = {}) => {
@@ -27,8 +29,7 @@ export const apiRequest = async (endpoint, options = {}) => {
       const errorData = await response.json().catch(() => ({})); // Try to parse error details, but ignore if it fails
 
       throw new Error(
-        errorData.message ||
-          `API request failed with status ${response.status}`,
+        errorData.error || errorData.message || `HTTP ${response.status}`,
       );
     }
 

@@ -20,10 +20,8 @@ export const apiRequest = async (endpoint, options = {}) => {
         ...(options.headers || {}),
       },
       body: options.body ? JSON.stringify(options.body) : undefined,
-      signal: TaskController.signal, // Add signal for cancellation
+      signal: controller.signal, // Add signal for cancellation
     });
-
-    clearTimeout(timeoutId); // Clear timeout on successful response
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({})); // Try to parse error details, but ignore if it fails
@@ -40,8 +38,8 @@ export const apiRequest = async (endpoint, options = {}) => {
     if (error.name === "AbortError") {
       throw new Error("Request timed out");
     }
-    // Network errors (server down, no internet, etc.)
     throw new Error(error.message || "Network error occurred");
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
-s;

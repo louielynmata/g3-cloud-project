@@ -1,7 +1,34 @@
-// src/services/api/analytics.js
+// src/services/analytics.js
 
 import { apiRequest } from "./client";
-
-export const getAnalytics = async () => {
-  return await apiRequest("/api/mock-analyze");
+// Keep mocks outside the page.
+// This makes it easier to replace later with MSW or real API calls.
+const MOCK_ANALYTICS = {
+  labels: ["Diet A", "Diet B", "Diet C"],
+  calories_by_diet: [1200, 1500, 1800],
+  weight_trend: [70, 68, 65],
+  protein_distribution: [30, 40, 30],
+  execution_time: 120,
 };
+
+const USE_MOCK_ANALYTICS = true;
+
+// Normalize backend data once here.
+// UI should prefer camelCase and predictable defaults.
+function normalizeAnalytics(raw) {
+  return {
+    labels: raw.labels ?? [],
+    caloriesByDiet: raw.calories_by_diet ?? [],
+    weightTrend: raw.weight_trend ?? [],
+    proteinDistribution: raw.protein_distribution ?? [],
+    executionTime: raw.execution_time ?? 0,
+  };
+}
+
+export async function loadAnalytics() {
+  const raw = USE_MOCK_ANALYTICS
+    ? MOCK_ANALYTICS
+    : await apiRequest("/api/mock-analyze");
+
+  return normalizeAnalytics(raw);
+}

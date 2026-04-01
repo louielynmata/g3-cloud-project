@@ -1,0 +1,37 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "FUNCTIONS_WORKER_RUNTIME_VERSION": "3.11",
+    
+    "STORAGE_CONNECTION_STRING": "",
+    "BLOB_CONTAINER_NAME": "dietdata",
+    "BLOB_NAME": "All_Diets.csv",
+    "CLEAN_BLOB_NAME": "All_Diets_Cleaned.csv",
+    "RESULTS_BLOB_NAME": "analysis_results.json",
+    
+    "COSMOS_ENDPOINT": "",
+    "COSMOS_KEY": "",
+    "COSMOS_DATABASE": "diet-dashboard",
+    "COSMOS_USER_CONTAINER": "users",
+    "COSMOS_CACHE_CONTAINER": "analysis-cache",
+    
+    "REDIS_HOST": "",
+    "REDIS_PORT": "6380",
+    "REDIS_PASSWORD": "",
+    "REDIS_SSL": "true",
+    
+    "JWT_SECRET": "",
+    "JWT_EXPIRE_HOURS": "24",
+    
+    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_SECRET": "",
+    
+    "ALLOWED_ORIGINS": "http://localhost:5173"
+  },
+  "Host": {
+    "LocalHttpPort": 7071,
+    "CORS": "http://localhost:5173"
+  }
+}

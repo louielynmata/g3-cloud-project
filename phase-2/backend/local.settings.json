@@ -1,7 +1,7 @@
 {
   "IsEncrypted": false,
   "Values": {
-    // "AzureWebJobsStorage": "DefaultEndpointsProtocol=https;AccountName=dietanalysisrg850d;AccountKey=Y35Ew6ajEGSyGLvbpj6Al2peHdrOyljQQM2+F0rbvPFPLlsPs5o1vYQleq37RvQUu4Wo8K/WrpH4+AStGEcScA==;EndpointSuffix=core.windows.net",
+    
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
 
     "FUNCTIONS_WORKER_RUNTIME": "python",

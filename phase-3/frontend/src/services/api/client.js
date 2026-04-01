@@ -1,0 +1,43 @@
+// src/services/api/client.js
+// fetch wrapper
+
+// Get base URL from environment var
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+// API wrapper
+export const apiRequest = async (endpoint, options = {}) => {
+  const url = `${API_BASE_URL}${endpoint}`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+  try {
+    const response = await fetch(url, {
+      method: options.method || "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: controller.signal, // Add signal for cancellation
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({})); // Try to parse error details, but ignore if it fails
+
+      throw new Error(
+        errorData.error || errorData.message || `HTTP ${response.status}`,
+      );
+    }
+
+    // Parse JSON response
+    return await response.json();
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error("Request timed out");
+    }
+    throw new Error(error.message || "Network error occurred");
+  } finally {
+    clearTimeout(timeoutId);
+  }
+};

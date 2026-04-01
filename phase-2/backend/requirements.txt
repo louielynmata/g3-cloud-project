@@ -1,4 +1,4 @@
 azure-functions
 azure-storage-blob
 pandas
-python-dotenv
+python-dotenvz

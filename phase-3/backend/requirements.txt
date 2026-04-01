@@ -1,0 +1,10 @@
+azure-functions
+azure-storage-blob
+azure-cosmos
+redis
+pandas
+pyjwt
+bcrypt
+python-dotenv
+cryptography
+requests

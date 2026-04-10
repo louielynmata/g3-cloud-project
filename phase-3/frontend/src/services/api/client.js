@@ -12,10 +12,18 @@ export const apiRequest = async (endpoint, options = {}) => {
   const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
   try {
+    // Read token from localStorage on every request.
+    // We do this inside the function (not at module load time) because
+    // the token may be set after the module is first imported.
+    const token = localStorage.getItem("auth_token");
+
     const response = await fetch(url, {
       method: options.method || "GET",
       headers: {
         "Content-Type": "application/json",
+        // Attach Bearer token if one exists.
+        // The backend's verify_jwt_token() reads this header.
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       },
       body: options.body ? JSON.stringify(options.body) : undefined,

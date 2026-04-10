@@ -5,7 +5,7 @@ import logging
 from datetime import datetime, timedelta
 from functools import wraps
 import azure.functions as func
-
+import json
 
 def hash_password(password: str) -> str:
     """Hash password using bcrypt"""
@@ -53,9 +53,9 @@ def get_auth_header(req: func.HttpRequest) -> str:
     return None
 
 
-def require_auth(func):
+def require_auth(fn):
     """Decorator to require authentication for HTTP functions"""
-    @wraps(func)
+    @wraps(fn)
     def wrapper(req: func.HttpRequest, *args, **kwargs):
         token = get_auth_header(req)
         
@@ -67,9 +67,8 @@ def require_auth(func):
         
         try:
             user_data = verify_jwt_token(token)
-            # Add user data to request for use in handler
             req.user = user_data
-            return func(req, *args, **kwargs)
+            return fn(req, *args, **kwargs)
         except ValueError as e:
             return func.HttpResponse(
                 json.dumps({'error': str(e)}),
@@ -79,4 +78,3 @@ def require_auth(func):
     return wrapper
 
 
-import json

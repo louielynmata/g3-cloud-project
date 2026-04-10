@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import logging
 import uuid
 import requests
@@ -41,7 +42,7 @@ def register_auth_functions(app: func.FunctionApp):
                 'password_hash': hash_password(password),
                 'name': name,
                 'auth_type': 'email',
-                'created_at': func.datetime.datetime.utcnow().isoformat()
+                'created_at': datetime.now(timezone.utc).isoformat()
             }
             
             db.create_user(user_data)
@@ -140,7 +141,7 @@ def register_auth_functions(app: func.FunctionApp):
                     'name': name,
                     'auth_type': 'google',
                     'google_id': google_data.get('sub'),
-                    'created_at': func.datetime.datetime.utcnow().isoformat()
+                    'created_at': datetime.now(timezone.utc).isoformat()
                 }
                 db.create_user(user_data)
                 user = user_data

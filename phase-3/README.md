@@ -1,109 +1,80 @@
-# Phase 2 - Diet Analytics Dashboard
+# Cloud Dashboard – Phase 3
 
-## Overview
+## 📌 Overview
 
-Phase 2 is a full-stack analytics application with:
+This project enhances the Cloud Dashboard from Phase 2 by improving:
 
-- a Python Azure Functions backend
-- a React + Vite frontend
-- chart-based visualization of diet analytics
+- Performance using caching
+- Security using authentication
+- User interaction with filtering and pagination
 
-## Architecture
+The system uses Azure services including:
 
-### High-Level Flow
+- Azure Functions (Backend)
+- Azure Blob Storage (Dataset)
+- Azure Static Web App (Frontend)
 
-1. The frontend requests analytics data
-2. The backend downloads the dataset from blob storage
-3. The backend processes the dataset into chart-friendly JSON
-4. The frontend renders the data using charts
+---
 
-### Backend Components
+## 🚀 Features
 
-- [`phase-2/backend/function_app.py`](phase-2/backend/function_app.py)  
-  Exposes the HTTP endpoints:
-  - `analyze`
-  - `health`
+### ⚡ Performance Optimization
 
-- [`phase-2/backend/utils/blob_storage.py`](phase-2/backend/utils/blob_storage.py)  
-  Downloads CSV data from Azure Blob Storage or Azurite
+- Data cleaning runs only when `All_Diets.csv` is updated
+- Precomputed analytics results stored in cache (Redis)
+- Faster API responses using cached data
 
-- [`phase-2/backend/utils/data_processor.py`](phase-2/backend/utils/data_processor.py)  
-  Cleans and aggregates the diet dataset
+### 🔐 Authentication & Security
 
-### Frontend Components
+- Email/Password login system
+- Password hashing using bcrypt
+- JWT-based authentication
+- OAuth login (Google / GitHub)
+- Encrypted database storage
 
-- [`phase-2/frontend/src/pages/Dashboard.jsx`](phase-2/frontend/src/pages/Dashboard.jsx)  
-  Main dashboard page with filter controls and charts
+### 📊 Data Interaction
 
-- [`phase-2/frontend/src/services/api/analytics.js`](phase-2/frontend/src/services/api/analytics.js)  
-  Loads and normalizes analytics data
+- Filter recipes by diet type
+- Search recipes using keywords
+- Pagination for large datasets
 
-- [`phase-2/frontend/src/utils/filter-data.js`](phase-2/frontend/src/utils/filter-data.js)  
-  Filters analytics by selected diet type
+### 🖥️ Dashboard UI
 
-## Services
+- Login required before accessing dashboard
+- User name displayed on top right
+- Logout functionality
 
-### Azure Services
+---
 
-- Azure Functions
-- Azure Blob Storage
-- Azure Static Web Apps
+## 🏗️ Architecture
 
-### Local Development Services
+### Backend (Azure Functions)
 
-- Vite
-- React
-- Chart.js
-- Tailwind CSS
-- Azurite for local storage emulation
+- Blob Trigger → detects CSV updates
+- Data Processing → cleans and aggregates data
+- Cache Layer → Redis stores results
+- API Endpoints → serve analytics data
 
-## API Endpoints
+### Frontend (React + Vite)
 
-### `GET /api/health`
+- Authentication pages (Login/Register)
+- Dashboard with charts
+- Filter + search + pagination UI
 
-Returns a health check response.
+### Storage
 
-### `GET /api/analyze`
+- Azure Blob Storage → raw & cleaned data
+- Redis → cached results
+- Database → user data
 
-Returns analytics data for the dashboard.
+---
 
-## Contributors
+## 🛠️ Setup Instructions
 
-| Name             | GitHub Username |
-| ---------------- | --------------- |
-| Louie Mata       | `@louielynmata` |
-| Rocky McGoey     | `@rocky-mcgoey` |
-| Maxwell Anaruagu | `Maxwell9-9`    |
+### 1. Backend
 
-## Screenshots
-
-Add screenshots for:
-
-- backend function startup
-- `/api/health` response
-- `/api/analyze` response
-- dashboard loading state
-- dashboard with charts
-- diet filter dropdown in use
-
-## Deployment Notes
-
-### Backend
-
-The backend logic is implemented in [`phase-2/backend/function_app.py`](phase-2/backend/function_app.py).
-
-### Frontend
-
-The frontend is configured with Vite and Tailwind CSS in:
-
-- [`phase-2/frontend/vite.config.js`](phase-2/frontend/vite.config.js)
-- [`phase-2/frontend/tailwind.config.js`](phase-2/frontend/tailwind.config.js)
-- [`phase-2/frontend/src/index.css`](phase-2/frontend/src/index.css)
-
-## Related Phase 1 Work
-
-Phase 1 analysis and simulation are documented in:
-
-- [`phase-1/data_analysis.py`](phase-1/data_analysis.py)
-- [`phase-1/lambda_function.py`](phase-1/lambda_function.py)
-- [`phase-1/dietfunction.py`](phase-1/dietfunction.py)
+```bash
+cd backend
+pip install -r requirements.txt
+func start
+```

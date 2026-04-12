@@ -6,5 +6,6 @@
   "azureFunctions.projectRuntime": "~4",
   "debug.internalConsoleOptions": "neverOpen",
   "azureFunctions.projectLanguageModel": 2,
-  "azurite.skipApiVersionCheck": true
+  "azurite.skipApiVersionCheck": true,
+  "azureFunctions.deploySubpath": "phase-3/backend"
 }

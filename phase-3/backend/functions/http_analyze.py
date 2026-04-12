@@ -19,10 +19,12 @@ def register_analyze_function(app: func.FunctionApp):
         
         # Handle CORS preflight
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
         # Authentication check for GET and POST requests, with error handling
-        require_auth(req)
+        auth_error = require_auth(req)
+        if auth_error:
+            return auth_error
 
         try:
             # STEP 1: Try to get from Redis cache (fastest)
@@ -36,7 +38,7 @@ def register_analyze_function(app: func.FunctionApp):
                     'execution_time': execution_time,
                     'source': 'redis_cache'
                 }
-                return json_response(response_data)
+                return json_response(response_data, req=req)
             
             # STEP 2: Try Cosmos DB cache (fallback)
             cosmos_cache = db.get_cached_analysis()
@@ -52,7 +54,7 @@ def register_analyze_function(app: func.FunctionApp):
                     'execution_time': execution_time,
                     'source': 'cosmos_cache'
                 }
-                return json_response(response_data)
+                return json_response(response_data, req=req)
             
             # STEP 3: Try blob storage (pre-computed results)
             try:
@@ -69,7 +71,7 @@ def register_analyze_function(app: func.FunctionApp):
                     'execution_time': execution_time,
                     'source': 'blob_storage'
                 }
-                return json_response(response_data)
+                return json_response(response_data, req=req)
             except FileNotFoundError:
                 pass  # No pre-computed results yet
             
@@ -77,11 +79,11 @@ def register_analyze_function(app: func.FunctionApp):
             return json_response({
                 'error': 'Analysis results not available. Please wait for data processing.',
                 'execution_time': int((time.time() - start_time) * 1000)
-            }, status_code=503)
+            }, status_code=503, req=req)
             
         except Exception as e:
             logging.error(f'Error in analyze_diets: {e}')
             return json_response({
                 'error': str(e),
                 'execution_time': int((time.time() - start_time) * 1000)
-            }, status_code=500)
+            }, status_code=500, req=req)

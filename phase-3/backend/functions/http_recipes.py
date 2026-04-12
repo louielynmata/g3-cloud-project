@@ -24,11 +24,13 @@ def register_recipes_function(app: func.FunctionApp):
           - per_page: results per page (default 10)
         """
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
         # Authentication check for GET and POST requests, with error handling
-        require_auth(req)
-
+        auth_error = require_auth(req)
+        if auth_error:
+            return auth_error
+        
         try:
             # Read query params from the URL
             # e.g. GET /api/recipes?q=chicken&diet_type=Keto&page=2
@@ -62,8 +64,8 @@ def register_recipes_function(app: func.FunctionApp):
                 per_page=per_page
             )
 
-            return json_response(result)
+            return json_response(result, req=req)
 
         except Exception as e:
             logging.error(f'Error in get_recipes: {e}')
-            return json_response({'error': str(e)}, status_code=500)
+            return json_response({'error': str(e)}, status_code=500, req=req)

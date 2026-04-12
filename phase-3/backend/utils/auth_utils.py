@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 import azure.functions as func
 import json
+from utils.middleware import json_response
 
 def hash_password(password: str) -> str:
     """Hash password using bcrypt"""
@@ -53,41 +54,36 @@ def get_auth_header(req: func.HttpRequest) -> str:
     return None
 
 
-def require_auth(fn):
+def require_auth(req: func.HttpRequest):
     """
-    Decorator to require authentication.
+    Validate authentication on a request directly.
     
-    The mental model: We can't mutate `req` (Azure's HttpRequest is immutable).
-    Instead we pass `user_data` as an explicit keyword argument.
+    Returns an HttpResponse (401) if auth fails, or None if OK.
     
-    Usage in any route function:
-        @require_auth
-        def my_route(req, user_data=None):
-            user_id = user_data['user_id']
+    Usage in handlers:
+        auth_error = require_auth(req)
+        if auth_error:
+            return auth_error
+        # continue with handler logic...
     """
-    @wraps(fn)
-    def wrapper(req: func.HttpRequest, *args, **kwargs):
-        token = get_auth_header(req)
-        
-        if not token:
-            return func.HttpResponse(
-                json.dumps({'error': 'Authentication required'}),
-                status_code=401,
-                headers={'Content-Type': 'application/json'}
-            )
-        
-        try:
-            # Decode and verify the JWT — returns the payload dict
-            user_data = verify_jwt_token(token)
-            # Pass user_data as an explicit keyword arg to the wrapped function
-            return fn(req, *args, user_data=user_data, **kwargs)
-        except ValueError as e:
-            return func.HttpResponse(
-                json.dumps({'error': str(e)}),
-                status_code=401,
-                headers={'Content-Type': 'application/json'}
-            )
-    
-    return wrapper
+    token = get_auth_header(req)
+
+    if not token:
+        return json_response(
+            {'error': 'Authentication required'},
+            status_code=401,
+            req=req
+        )
+
+    try:
+        verify_jwt_token(token)
+        return None   # None means auth passed — handler continues normally
+    except ValueError as e:
+        return json_response(
+            {'error': str(e)},
+            status_code=401,
+            req=req
+        )
+
 
 

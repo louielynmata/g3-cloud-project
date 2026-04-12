@@ -15,7 +15,7 @@ def register_auth_functions(app: func.FunctionApp):
     @app.route(route="auth/register", methods=["POST", "OPTIONS"])
     def register(req: func.HttpRequest) -> func.HttpResponse:
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
         try:
             body = req.get_json()
@@ -25,10 +25,10 @@ def register_auth_functions(app: func.FunctionApp):
             
             # Validation
             if not email or not password:
-                return json_response({'error': 'Email and password required'}, 400)
+                return json_response({'error': 'Email and password required'}, 400, req=req)
             
             if len(password) < 6:
-                return json_response({'error': 'Password must be at least 6 characters'}, 400)
+                return json_response({'error': 'Password must be at least 6 characters'}, 400, req=req)
             
 
             # Basic email format validation — catches obvious garbage before hitting the DB.
@@ -36,13 +36,13 @@ def register_auth_functions(app: func.FunctionApp):
             # The HTML input type="email" already does client-side checking, but
             # never trust client-side validation alone.
             if not re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]+$', email):
-                return json_response({'error': 'Invalid email format'}, 400)
+                return json_response({'error': 'Invalid email format'}, 400, req=req)
 
             
             # Check if user exists
             existing_user = db.get_user_by_email(email)
             if existing_user:
-                return json_response({'error': 'User already exists'}, 409)
+                return json_response({'error': 'User already exists'}, 409, req=req)
             
             # Create user
             user_id = str(uuid.uuid4())
@@ -68,16 +68,16 @@ def register_auth_functions(app: func.FunctionApp):
                     'email': email,
                     'name': name
                 }
-            })
+            }, req=req)
             
         except Exception as e:
             logging.error(f'Registration error: {e}')
-            return json_response({'error': 'Registration failed'}, 500)
+            return json_response({'error': 'Registration failed'}, 500, req=req)
     
     @app.route(route="auth/login", methods=["POST", "OPTIONS"])
     def login(req: func.HttpRequest) -> func.HttpResponse:
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
         try:
             body = req.get_json()
@@ -87,11 +87,11 @@ def register_auth_functions(app: func.FunctionApp):
             # Get user
             user = db.get_user_by_email(email)
             if not user:
-                return json_response({'error': 'Invalid credentials'}, 401)
+                return json_response({'error': 'Invalid credentials'}, 401, req=req)
             
             # Verify password
             if not verify_password(password, user.get('password_hash', '')):
-                return json_response({'error': 'Invalid credentials'}, 401)
+                return json_response({'error': 'Invalid credentials'}, 401, req=req)
             
             # Generate token
             token = generate_jwt_token(user['id'], user['email'], user.get('name', ''))
@@ -104,24 +104,24 @@ def register_auth_functions(app: func.FunctionApp):
                     'email': user['email'],
                     'name': user.get('name', '')
                 }
-            })
+            }, req=req)
             
         except Exception as e:
             logging.error(f'Login error: {e}')
-            return json_response({'error': 'Login failed'}, 500)
+            return json_response({'error': 'Login failed'}, 500, req=req)
     
     @app.route(route="auth/google", methods=["POST", "OPTIONS"])
     def google_auth(req: func.HttpRequest) -> func.HttpResponse:
         """Handle Google OAuth login"""
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
         try:
             body = req.get_json()
             google_token = body.get('token')
             
             if not google_token:
-                return json_response({'error': 'Google token required'}, 400)
+                return json_response({'error': 'Google token required'}, 400, req=req)
             
             # Verify Google token
             google_response = requests.get(
@@ -130,7 +130,7 @@ def register_auth_functions(app: func.FunctionApp):
             )
             
             if google_response.status_code != 200:
-                return json_response({'error': 'Invalid Google token'}, 401)
+                return json_response({'error': 'Invalid Google token'}, 401, req=req)
             
             google_data = google_response.json()
 
@@ -139,14 +139,14 @@ def register_auth_functions(app: func.FunctionApp):
             expected_client_id = os.environ.get('GOOGLE_CLIENT_ID')
             if expected_client_id and google_data.get('aud') != expected_client_id:
                 logging.warning(f"Google token audience mismatch: {google_data.get('aud')}")
-                return json_response({'error': 'Invalid Google token audience'}, 401)
+                return json_response({'error': 'Invalid Google token audience'}, 401, req=req)
 
             email = google_data.get('email')
             name = google_data.get('name', '')
 
             # Make sure the email is verified by Google
             if google_data.get('email_verified') != 'true':
-                return json_response({'error': 'Google email not verified'}, 401)
+                return json_response({'error': 'Google email not verified'}, 401, req=req)
             
             # Check if user exists
             user = db.get_user_by_email(email)
@@ -178,22 +178,22 @@ def register_auth_functions(app: func.FunctionApp):
                     'email': email,
                     'name': name
                 }
-            })
+            }, req=req)
             
         except Exception as e:
             logging.error(f'Google auth error: {e}')
-            return json_response({'error': 'Google authentication failed'}, 500)
+            return json_response({'error': 'Google authentication failed'}, 500, req=req)
     
     @app.route(route="auth/me", methods=["GET", "OPTIONS"])
     def get_current_user(req: func.HttpRequest) -> func.HttpResponse:
         """Get current authenticated user"""
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
         try:
             token = get_auth_header(req)
             if not token:
-                return json_response({'error': 'Authentication required'}, 401)
+                return json_response({'error': 'Authentication required'}, 401, req=req)
             
             user_data = verify_jwt_token(token)
             
@@ -206,15 +206,15 @@ def register_auth_functions(app: func.FunctionApp):
             })
             
         except ValueError as e:
-            return json_response({'error': str(e)}, 401)
+            return json_response({'error': str(e)}, 401, req=req)
         except Exception as e:
             logging.error(f'Get user error: {e}')
-            return json_response({'error': 'Failed to get user'}, 500)
+            return json_response({'error': 'Failed to get user'}, 500, req=req)
     
     @app.route(route="auth/logout", methods=["POST", "OPTIONS"])
     def logout(req: func.HttpRequest) -> func.HttpResponse:
         """Logout (client-side token removal, but we can add server-side invalidation later)"""
         if req.method == 'OPTIONS':
-            return handle_cors_preflight()
+            return handle_cors_preflight(req=req)
         
-        return json_response({'success': True, 'message': 'Logged out successfully'})
+        return json_response({'success': True, 'message': 'Logged out successfully'}, req=req)

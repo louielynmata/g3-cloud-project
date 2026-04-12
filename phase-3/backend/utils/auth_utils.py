@@ -2,7 +2,7 @@ import os
 import jwt
 import bcrypt
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 import azure.functions as func
 import json
@@ -27,8 +27,8 @@ def generate_jwt_token(user_id: str, email: str, name: str) -> str:
         'user_id': user_id,
         'email': email,
         'name': name,
-        'exp': datetime.utcnow() + timedelta(hours=expire_hours),
-        'iat': datetime.utcnow()
+        'exp': datetime.now(timezone.utc) + timedelta(hours=expire_hours),
+        'iat': datetime.now(timezone.utc)
     }
     
     return jwt.encode(payload, secret, algorithm='HS256')
@@ -54,7 +54,17 @@ def get_auth_header(req: func.HttpRequest) -> str:
 
 
 def require_auth(fn):
-    """Decorator to require authentication for HTTP functions"""
+    """
+    Decorator to require authentication.
+    
+    The mental model: We can't mutate `req` (Azure's HttpRequest is immutable).
+    Instead we pass `user_data` as an explicit keyword argument.
+    
+    Usage in any route function:
+        @require_auth
+        def my_route(req, user_data=None):
+            user_id = user_data['user_id']
+    """
     @wraps(fn)
     def wrapper(req: func.HttpRequest, *args, **kwargs):
         token = get_auth_header(req)
@@ -62,17 +72,20 @@ def require_auth(fn):
         if not token:
             return func.HttpResponse(
                 json.dumps({'error': 'Authentication required'}),
-                status_code=401
+                status_code=401,
+                headers={'Content-Type': 'application/json'}
             )
         
         try:
+            # Decode and verify the JWT — returns the payload dict
             user_data = verify_jwt_token(token)
-            req.user = user_data
-            return fn(req, *args, **kwargs)
+            # Pass user_data as an explicit keyword arg to the wrapped function
+            return fn(req, *args, user_data=user_data, **kwargs)
         except ValueError as e:
             return func.HttpResponse(
                 json.dumps({'error': str(e)}),
-                status_code=401
+                status_code=401,
+                headers={'Content-Type': 'application/json'}
             )
     
     return wrapper

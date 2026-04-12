@@ -5,7 +5,9 @@ from utils.middleware import get_cors_headers, json_response, handle_cors_prefli
 from utils.cache_manager import cache
 from utils.database import db
 from utils.blob_storage import download_json_from_blob
-
+from utils.auth_utils import auth_check
+    
+    
 
 def register_analyze_function(app: func.FunctionApp):
     """Register the analyze HTTP function"""
@@ -19,6 +21,9 @@ def register_analyze_function(app: func.FunctionApp):
         if req.method == 'OPTIONS':
             return handle_cors_preflight()
         
+        # Authentication check for GET and POST requests, with error handling
+        auth_check(req)
+
         try:
             # STEP 1: Try to get from Redis cache (fastest)
             cached_results = cache.get_analysis_results()

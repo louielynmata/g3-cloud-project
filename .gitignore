@@ -60,3 +60,9 @@ htmlcov/
 # =========================
 local.settings.json   # Azure Functions local secrets
 *.azure
+local.settings.json
+firebase-service-account.json
+*.json.local
+
+# Azurite local storage
+azurite-data/

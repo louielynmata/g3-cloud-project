@@ -8,7 +8,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     {/* GoogleOAuthProvider must wrap everything so GoogleLogin components work */}
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
       {/* AuthProvider holds the logged-in user state for the whole app */}
       <AuthProvider>
         <App />

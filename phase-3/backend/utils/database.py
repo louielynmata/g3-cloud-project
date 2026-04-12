@@ -40,15 +40,13 @@ class CosmosDBManager:
             return None
         
         container_name = os.environ.get('COSMOS_USER_CONTAINER', 'users')
-        try:
-            return db.get_container_client(container_name)
-        except CosmosHttpStatusError:
-            # Create container if not exists
-            return db.create_container(
-                id=container_name,
-                partition_key=PartitionKey(path='/email'),
-                offer_throughput=400
-            )
+        # create_container_if_not_exists() is the correct idiomatic method.
+        # It checks existence and creates atomically — safe to call every time.
+        return db.create_container_if_not_exists(
+            id=container_name,
+            partition_key=PartitionKey(path='/email'),
+            offer_throughput=400
+        )
     
     def get_cache_container(self):
         """Get or create cache container"""
@@ -57,15 +55,13 @@ class CosmosDBManager:
             return None
         
         container_name = os.environ.get('COSMOS_CACHE_CONTAINER', 'analysis-cache')
-        try:
-            return db.get_container_client(container_name)
-        except CosmosHttpStatusError:
-            return db.create_container(
-                id=container_name,
-                partition_key=PartitionKey(path='/cache_key'),
-                offer_throughput=400
-            )
-    
+        # create_container_if_not_exists() is the correct idiomatic method.
+        # It checks existence and creates atomically — safe to call every time.
+        return db.create_container_if_not_exists(
+            id=container_name,
+            partition_key=PartitionKey(path='/cache_key'),
+            offer_throughput=400
+        )
     # User operations
     def get_user_by_email(self, email: str):
         """Get user by email"""

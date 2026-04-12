@@ -6,6 +6,7 @@ import azure.functions as func
 from utils.middleware import get_cors_headers, json_response, handle_cors_preflight
 from utils.auth_utils import hash_password, verify_password, generate_jwt_token, verify_jwt_token, get_auth_header
 from utils.database import db
+import re
 
 
 def register_auth_functions(app: func.FunctionApp):
@@ -28,6 +29,15 @@ def register_auth_functions(app: func.FunctionApp):
             
             if len(password) < 6:
                 return json_response({'error': 'Password must be at least 6 characters'}, 400)
+            
+
+            # Basic email format validation — catches obvious garbage before hitting the DB.
+            # We use a simple regex, not a full RFC 5321 validator (those are overkill).
+            # The HTML input type="email" already does client-side checking, but
+            # never trust client-side validation alone.
+            if not re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]+$', email):
+                return json_response({'error': 'Invalid email format'}, 400)
+
             
             # Check if user exists
             existing_user = db.get_user_by_email(email)
@@ -123,11 +133,20 @@ def register_auth_functions(app: func.FunctionApp):
                 return json_response({'error': 'Invalid Google token'}, 401)
             
             google_data = google_response.json()
+
+            # CRITICAL: Verify the token was issued for OUR application.
+            # The 'aud' field is the Google Client ID the token was issued for.
+            expected_client_id = os.environ.get('GOOGLE_CLIENT_ID')
+            if expected_client_id and google_data.get('aud') != expected_client_id:
+                logging.warning(f"Google token audience mismatch: {google_data.get('aud')}")
+                return json_response({'error': 'Invalid Google token audience'}, 401)
+
             email = google_data.get('email')
             name = google_data.get('name', '')
-            
-            if not email:
-                return json_response({'error': 'Email not provided by Google'}, 401)
+
+            # Make sure the email is verified by Google
+            if google_data.get('email_verified') != 'true':
+                return json_response({'error': 'Google email not verified'}, 401)
             
             # Check if user exists
             user = db.get_user_by_email(email)

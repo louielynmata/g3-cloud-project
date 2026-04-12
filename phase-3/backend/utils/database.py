@@ -1,7 +1,7 @@
 import os
 import logging
 from azure.cosmos import CosmosClient, PartitionKey
-from azure.cosmos.exceptions import CosmosHttpStatusError
+from azure.cosmos.exceptions import CosmosHttpResponseError
 
 
 class CosmosDBManager:
@@ -28,7 +28,9 @@ class CosmosDBManager:
             
             self._client = CosmosClient(endpoint, credential=key)
             database_name = os.environ.get('COSMOS_DATABASE', 'diet-dashboard')
-            self._database = self._client.get_database_client(database_name)
+            # create_database_if_not_exists() is the correct call here.
+            # get_database_client() only creates a local Python object — it doesn't verify or create anything on Azure. If the database doesn't exist, every downstream call (like create_container_if_not_exists) will throw a Cosmos DB 404 "Resource Not Found".
+            self._database = self._client.create_database_if_not_exists(id=database_name)
             logging.info('Cosmos DB connection established')
         
         return self._database
@@ -111,7 +113,7 @@ class CosmosDBManager:
         
         try:
             return container.read_item(item='analysis_results', partition_key='analysis')
-        except CosmosHttpStatusError:
+        except CosmosHttpResponseError:
             return None
         except Exception as e:
             logging.error(f'Error reading cache: {e}')

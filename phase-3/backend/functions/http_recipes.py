@@ -7,7 +7,7 @@ from utils.blob_storage import download_csv_from_blob
 from utils.data_processor import search_recipes
 import pandas as pd
 from io import StringIO
-from utils.auth_utils import auth_check
+from utils.auth_utils import require_auth
 
 def register_recipes_function(app: func.FunctionApp):
     """Register recipes search/filter HTTP function"""
@@ -27,7 +27,7 @@ def register_recipes_function(app: func.FunctionApp):
             return handle_cors_preflight()
         
         # Authentication check for GET and POST requests, with error handling
-        auth_check(req)
+        require_auth(req)
 
         try:
             # Read query params from the URL

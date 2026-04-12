@@ -1,13 +1,13 @@
-from datetime import datetime, timezone
-import logging
+import os
+import re
 import uuid
 import requests
+import logging
 import azure.functions as func
+from datetime import datetime, timezone
 from utils.middleware import get_cors_headers, json_response, handle_cors_preflight
 from utils.auth_utils import hash_password, verify_password, generate_jwt_token, verify_jwt_token, get_auth_header
 from utils.database import db
-import re
-
 
 def register_auth_functions(app: func.FunctionApp):
     """Register authentication HTTP functions"""

@@ -21,7 +21,13 @@ def verify_password(password: str, hashed: str) -> bool:
 
 def generate_jwt_token(user_id: str, email: str, name: str) -> str:
     """Generate JWT token"""
-    secret = os.environ.get('JWT_SECRET', 'default-secret-change-this')
+    # Fail hard at the point of use — never silently use a known fallback.
+    secret = os.environ.get('JWT_SECRET')
+    if not secret:
+        raise RuntimeError(
+            'JWT_SECRET is not configured. '
+            'Set it in Azure App Settings (Configuration > Application Settings).'
+        )
     expire_hours = int(os.environ.get('JWT_EXPIRE_HOURS', 24))
     
     payload = {
@@ -37,7 +43,12 @@ def generate_jwt_token(user_id: str, email: str, name: str) -> str:
 
 def verify_jwt_token(token: str) -> dict:
     """Verify and decode JWT token"""
-    secret = os.environ.get('JWT_SECRET', 'default-secret-change-this')
+    secret = os.environ.get('JWT_SECRET')
+    if not secret:
+        raise RuntimeError(
+            'JWT_SECRET is not configured. '
+            'Set it in Azure App Settings (Configuration > Application Settings).'
+        )
     try:
         return jwt.decode(token, secret, algorithms=['HS256'])
     except jwt.ExpiredSignatureError:

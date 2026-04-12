@@ -8,7 +8,14 @@ def get_cors_headers(req=None):
     Get CORS headers. Must echo back the request's Origin if it's in the allowlist.
     Browsers reject a hardcoded origin that doesn't match the actual request origin.
     """
-    allowed = os.environ.get('ALLOWED_ORIGINS', '*')
+    # ALLOWED_ORIGINS must be explicitly set in Azure App Settings.
+    # Format: "https://your-app.azurestaticapps.net" or comma-separated for multiple.
+    allowed = os.environ.get('ALLOWED_ORIGINS')
+    if not allowed:
+        raise RuntimeError(
+            'ALLOWED_ORIGINS is not configured. '
+            'Set it in Azure App Settings to your frontend URL.'
+        )
     
     # If wildcard, just return it (no credentials support with *)
     if allowed == '*':

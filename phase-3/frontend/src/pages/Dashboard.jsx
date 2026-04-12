@@ -53,11 +53,52 @@ export default function Dashboard() {
     };
   }, []);
 
+  // Return variables
+  const PageHeader = () => (
+    <header className="flex items-center justify-between pb-5 border-b border-slate-400">
+      <div className="space-y-3">
+        <h1 className="text-3xl font-semibold text-gray-900">
+          Group 3 - Diet Analytics Dashboard
+        </h1>
+        <h2>by Maxwell Anaruagu, Rocky McGoey, and Louie Mata</h2>
+      </div>
+      {/* Right side: always present regardless of loading/error state */}
+      <div className="flex flex-row items-center gap-4">
+        {user && (
+          <span className="text-sm text-gray-600 font-medium">
+            {user.name || user.email}
+          </span>
+        )}
+        <button
+          className="rounded-md bg-red-100 px-4 py-2 text-sm font-medium text-red-700 shadow hover:bg-red-200"
+          onClick={logout}
+        >
+          Logout
+        </button>
+      </div>
+    </header>
+  );
+
   // State handling for loading, error, and no data scenarios.
   if (loading)
-    return <div className="p-6 text-gray-500">Loading analytics...</div>;
+    return (
+      <main className="min-h-screen bg-gray-50 p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <PageHeader /> {/* ← user can always log out */}
+          <div className="p-6 text-gray-500">Loading analytics...</div>
+        </div>
+      </main>
+    );
 
-  if (error) return <div className="p-6 text-red-500">Error: {error}</div>;
+  if (error)
+    return (
+      <main className="min-h-screen bg-gray-50 p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <PageHeader /> {/* ← user can always log out */}
+          <div className="p-6 text-red-500">Error: {error}</div>
+        </div>
+      </main>
+    );
 
   if (!analytics)
     return <div className="p-6 text-gray-500">No analytics available.</div>;

@@ -11,7 +11,7 @@ def register_blob_trigger(app: func.FunctionApp):
     
     @app.blob_trigger(
         arg_name="myblob",
-        path="dietdata/All_Diets.csv",
+        path="diet-data/All_Diets.csv",
         connection="STORAGE_CONNECTION_STRING"
     )
     def process_diet_file(myblob: func.InputStream):

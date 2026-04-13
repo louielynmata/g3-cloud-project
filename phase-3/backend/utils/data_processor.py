@@ -1,6 +1,19 @@
 import pandas as pd
 import logging
+import re
 from io import StringIO
+
+
+def normalize_column_name(column_name):
+    """Map dataset-specific column names into the simple names the app expects."""
+    normalized = re.sub(r'[^a-z0-9]+', '_', column_name.strip().lower()).strip('_')
+    aliases = {
+        'cuisine_type': 'cuisine',
+        'protein_g': 'protein',
+        'carbs_g': 'carbs',
+        'fat_g': 'fat',
+    }
+    return aliases.get(normalized, normalized)
 
 
 def clean_and_process_data(csv_content):
@@ -13,7 +26,13 @@ def clean_and_process_data(csv_content):
     logging.info(f'Raw data: {len(df)} rows, columns: {list(df.columns)}')
     
     # Normalize column names
-    df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+    df.columns = [normalize_column_name(column) for column in df.columns]
+
+    # Derive calories from macros when the CSV does not provide a calories column.
+    if 'calories' not in df.columns and all(col in df.columns for col in ['protein', 'carbs', 'fat']):
+        for col in ['protein', 'carbs', 'fat']:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+        df['calories'] = (df['protein'] * 4) + (df['carbs'] * 4) + (df['fat'] * 9)
     
     # Data cleaning steps
     initial_count = len(df)
@@ -101,6 +120,68 @@ def generate_analysis_results(df):
     }
 
 
+def generate_cluster_results(df):
+    """
+    Generate simple cluster-style groupings from the dataset.
+    We keep this by grouping recipes into
+    lower / mid / higher calorie buckets.
+    """
+    if 'calories' not in df.columns or df.empty:
+        return {'clusters': []}
+
+    working_df = df.copy()
+    working_df['calories'] = pd.to_numeric(working_df['calories'], errors='coerce')
+    working_df = working_df[working_df['calories'].notna()].copy()
+
+    if working_df.empty:
+        return {'clusters': []}
+
+    cluster_labels = ['Lower Calories', 'Balanced', 'Higher Calories']
+
+    try:
+        working_df['cluster_label'] = pd.qcut(
+            working_df['calories'],
+            q=min(3, working_df['calories'].nunique()),
+            labels=cluster_labels[:min(3, working_df['calories'].nunique())],
+            duplicates='drop'
+        )
+    except ValueError:
+        working_df['cluster_label'] = 'Balanced'
+
+    clusters = []
+    grouped = working_df.groupby('cluster_label', observed=False)
+
+    for cluster_id, (label, group) in enumerate(grouped, start=1):
+        if pd.isna(label):
+            continue
+
+        sample_items = []
+        for _, row in group.head(5).iterrows():
+            sample_items.append({
+                'recipe_name': row.get('recipe_name', 'Unknown Recipe'),
+                'diet_type': row.get('diet_type', 'Unknown'),
+                'calories': int(round(row['calories'])) if pd.notna(row['calories']) else None,
+                'cuisine': row.get('cuisine', 'N/A')
+            })
+
+        average_protein = None
+        if 'protein' in group.columns:
+            protein_values = pd.to_numeric(group['protein'], errors='coerce').dropna()
+            if not protein_values.empty:
+                average_protein = round(float(protein_values.mean()), 1)
+
+        clusters.append({
+            'clusterId': cluster_id,
+            'label': str(label),
+            'recipeCount': int(len(group)),
+            'averageCalories': int(round(group['calories'].mean())),
+            'averageProtein': average_protein,
+            'items': sample_items
+        })
+
+    return {'clusters': clusters}
+
+
 def search_recipes(df, query=None, diet_type=None, cuisine=None, page=1, per_page=10):
     """
     Search and filter recipes with pagination
@@ -110,7 +191,7 @@ def search_recipes(df, query=None, diet_type=None, cuisine=None, page=1, per_pag
     # Text search across multiple fields
     if query:
         query = query.lower()
-        search_cols = ['recipe_name', 'ingredients', 'description', 'cuisine']
+        search_cols = ['recipe_name', 'diet_type', 'ingredients', 'description', 'cuisine']
         available_cols = [c for c in search_cols if c in df.columns]
         
         if available_cols:

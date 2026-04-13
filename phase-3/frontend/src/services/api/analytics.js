@@ -32,3 +32,27 @@ export async function loadAnalytics() {
 
   return normalizeAnalytics(raw);
 }
+
+export async function loadRecipes({
+  query = "",
+  dietType = "all",
+  page = 1,
+  perPage = 6,
+} = {}) {
+  const params = new URLSearchParams({
+    q: query,
+    diet_type: dietType.toLowerCase() === "all" ? "all" : dietType,
+    page: String(page),
+    per_page: String(perPage),
+  });
+
+  return apiRequest(`/api/recipes?${params.toString()}`);
+}
+
+export async function loadClusters() {
+  const raw = await apiRequest("/api/clusters");
+
+  return {
+    clusters: raw.clusters ?? [],
+  };
+}

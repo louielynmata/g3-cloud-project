@@ -16,6 +16,7 @@ jobs:
     name: Build and Deploy Job
     env:
       VITE_API_BASE_URL: https://cloud-project-3-api-ckgdgjd4d8c0f0de.canadacentral-01.azurewebsites.net
+      VITE_GOOGLE_CLIENT_ID: 522095492892-9splpdm7nrrljsloj1ttbpp5iuq9dkhp.apps.googleusercontent.com
     permissions:
       id-token: write
       contents: read
@@ -30,10 +31,10 @@ jobs:
         uses: actions/github-script@v6
         id: idtoken
         with:
-           script: |
-               const coredemo = require('@actions/core')
-               return await coredemo.getIDToken()
-           result-encoding: string
+          script: |
+            const coredemo = require('@actions/core')
+            return await coredemo.getIDToken()
+          result-encoding: string
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1

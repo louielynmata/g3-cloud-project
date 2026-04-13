@@ -10,12 +10,19 @@ import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import { loginUser, loginWithGoogle } from "../services/api/auth";
 import { useAuth } from "../context/AuthContext";
+import {
+  normalizeEmail,
+  validateEmail,
+  validateLoginForm,
+  validateLoginPassword,
+} from "../utils/validation";
 
 export default function LoginPage({ onSwitchToRegister }) {
   // Local state — only this component needs to know about the form values
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({ email: "", password: "" });
   const [isLoading, setIsLoading] = useState(false);
 
   // Get the login function from global auth context
@@ -25,11 +32,21 @@ export default function LoginPage({ onSwitchToRegister }) {
     // Prevent the HTML form from doing a page reload (default browser behavior)
     e.preventDefault();
     setError("");
+    const nextFieldErrors = validateLoginForm({ email, password });
+    setFieldErrors(nextFieldErrors);
+
+    if (nextFieldErrors.email || nextFieldErrors.password) {
+      return;
+    }
+
     setIsLoading(true);
 
     try {
       // Call our auth service, which calls POST /api/auth/login
-      const result = await loginUser({ email, password });
+      const result = await loginUser({
+        email: normalizeEmail(email),
+        password,
+      });
 
       // result = { success: true, token: "...", user: { id, email, name } }
       // Store in context (and localStorage) — this triggers App.jsx to show Dashboard
@@ -63,6 +80,24 @@ export default function LoginPage({ onSwitchToRegister }) {
     setError("Google login was cancelled or failed");
   }
 
+  function handleEmailChange(e) {
+    const nextValue = e.target.value;
+    setEmail(nextValue);
+    setFieldErrors((current) => ({
+      ...current,
+      email: nextValue ? validateEmail(nextValue) : "",
+    }));
+  }
+
+  function handlePasswordChange(e) {
+    const nextValue = e.target.value;
+    setPassword(nextValue);
+    setFieldErrors((current) => ({
+      ...current,
+      password: validateLoginPassword(nextValue),
+    }));
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-md p-8 w-full max-w-md space-y-6">
@@ -82,7 +117,7 @@ export default function LoginPage({ onSwitchToRegister }) {
         )}
 
         {/* Email/Password form */}
-        <form onSubmit={handleEmailLogin} className="space-y-4">
+        <form onSubmit={handleEmailLogin} className="space-y-4" noValidate>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Email
@@ -90,11 +125,25 @@ export default function LoginPage({ onSwitchToRegister }) {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={handleEmailChange}
+              onBlur={() =>
+                setFieldErrors((current) => ({
+                  ...current,
+                  email: validateEmail(email),
+                }))
+              }
+              aria-invalid={Boolean(fieldErrors.email)}
+              autoComplete="email"
+              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.email
+                  ? "border-red-300 focus:ring-red-500"
+                  : "focus:ring-indigo-500"
+              }`}
               placeholder="you@example.com"
             />
+            {fieldErrors.email && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.email}</p>
+            )}
           </div>
 
           <div>
@@ -104,11 +153,25 @@ export default function LoginPage({ onSwitchToRegister }) {
             <input
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={handlePasswordChange}
+              onBlur={() =>
+                setFieldErrors((current) => ({
+                  ...current,
+                  password: validateLoginPassword(password),
+                }))
+              }
+              aria-invalid={Boolean(fieldErrors.password)}
+              autoComplete="current-password"
+              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.password
+                  ? "border-red-300 focus:ring-red-500"
+                  : "focus:ring-indigo-500"
+              }`}
               placeholder="••••••••"
             />
+            {fieldErrors.password && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.password}</p>
+            )}
           </div>
 
           <button

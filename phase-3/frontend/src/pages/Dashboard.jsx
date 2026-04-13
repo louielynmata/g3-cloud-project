@@ -9,6 +9,11 @@ import LineChart from "../components/LineChart";
 import PieChart from "../components/PieChart";
 import { loadAnalytics, loadRecipes } from "../services/api/analytics";
 import filterData from "../utils/filter-data";
+import {
+  getDietSearchError,
+  sanitizeTwoFactorCode,
+  validateTwoFactorCode,
+} from "../utils/validation";
 
 export default function Dashboard() {
   // State var
@@ -25,6 +30,8 @@ export default function Dashboard() {
   const [recipesError, setRecipesError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
+  const [searchError, setSearchError] = useState("");
+  const [twoFactorError, setTwoFactorError] = useState("");
 
   const { user, logout } = useAuth();
 
@@ -218,13 +225,27 @@ export default function Dashboard() {
   }
   // Handlers
   function handleSearchChange(e) {
-    setSearchTerm(e.target.value);
+    const nextValue = e.target.value;
+    const nextError = getDietSearchError(nextValue);
+
+    setSearchError(nextError);
+    if (nextError) {
+      return;
+    }
+
+    setSearchTerm(nextValue);
     setCurrentPage(1);
   }
 
   function handleDietChange(e) {
     setSelectedDiet(e.target.value);
     setCurrentPage(1);
+  }
+
+  function handleTwoFactorCodeChange(e) {
+    const nextValue = sanitizeTwoFactorCode(e.target.value);
+    setTwoFactorCode(nextValue);
+    setTwoFactorError(validateTwoFactorCode(nextValue));
   }
 
   function handleGetInsightsClick() {
@@ -390,8 +411,14 @@ export default function Dashboard() {
                 type="text"
                 value={searchTerm}
                 onChange={handleSearchChange}
+                maxLength={40}
+                aria-invalid={Boolean(searchError)}
                 placeholder="Search by Diet Type"
-                className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 md:max-w-sm"
+                className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 md:max-w-sm ${
+                  searchError
+                    ? "border-red-300 focus:ring-red-500"
+                    : "focus:ring-blue-500"
+                }`}
               />
 
               <select
@@ -407,6 +434,10 @@ export default function Dashboard() {
                 ))}
               </select>
             </div>
+
+            {searchError && (
+              <p className="mt-3 text-sm text-red-600">{searchError}</p>
+            )}
           </div>
         </section>
 
@@ -536,10 +567,20 @@ export default function Dashboard() {
               <input
                 type="text"
                 value={twoFactorCode}
-                onChange={(e) => setTwoFactorCode(e.target.value)}
-                className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter your 2FA code"
+                onChange={handleTwoFactorCodeChange}
+                inputMode="text"
+                maxLength={6}
+                aria-invalid={Boolean(twoFactorError)}
+                className={`w-full rounded-md border px-3 py-2 text-sm uppercase tracking-[0.3em] focus:outline-none focus:ring-2 ${
+                  twoFactorError
+                    ? "border-red-300 focus:ring-red-500"
+                    : "focus:ring-blue-500"
+                }`}
+                placeholder="ABC123"
               />
+              {twoFactorError && (
+                <p className="mt-2 text-sm text-red-600">{twoFactorError}</p>
+              )}
             </div>
           </div>
         </section>

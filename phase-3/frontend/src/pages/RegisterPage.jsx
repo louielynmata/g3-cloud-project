@@ -6,12 +6,24 @@ import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import { registerUser, loginWithGoogle } from "../services/api/auth";
 import { useAuth } from "../context/AuthContext";
+import {
+  normalizeEmail,
+  validateEmail,
+  validateStrongPassword,
+  validateName,
+  validateRegisterForm,
+} from "../utils/validation";
 
 export default function RegisterPage({ onSwitchToLogin }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
   const [isLoading, setIsLoading] = useState(false);
 
   const { login } = useAuth();
@@ -19,17 +31,25 @@ export default function RegisterPage({ onSwitchToLogin }) {
   async function handleRegister(e) {
     e.preventDefault();
     setError("");
+    const nextFieldErrors = validateRegisterForm({ name, email, password });
+    setFieldErrors(nextFieldErrors);
 
-    // Basic client-side validation before hitting the server
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (
+      nextFieldErrors.name ||
+      nextFieldErrors.email ||
+      nextFieldErrors.password
+    ) {
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const result = await registerUser({ email, password, name });
+      const result = await registerUser({
+        email: normalizeEmail(email),
+        password,
+        name: name.trim(),
+      });
       // Registration returns a token directly — user is immediately logged in
       login(result.token, result.user);
     } catch (err) {
@@ -54,6 +74,33 @@ export default function RegisterPage({ onSwitchToLogin }) {
     }
   }
 
+  function handleNameChange(e) {
+    const nextValue = e.target.value;
+    setName(nextValue);
+    setFieldErrors((current) => ({
+      ...current,
+      name: nextValue ? validateName(nextValue) : "",
+    }));
+  }
+
+  function handleEmailChange(e) {
+    const nextValue = e.target.value;
+    setEmail(nextValue);
+    setFieldErrors((current) => ({
+      ...current,
+      email: nextValue ? validateEmail(nextValue) : "",
+    }));
+  }
+
+  function handlePasswordChange(e) {
+    const nextValue = e.target.value;
+    setPassword(nextValue);
+    setFieldErrors((current) => ({
+      ...current,
+      password: nextValue ? validateStrongPassword(nextValue) : "",
+    }));
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-md p-8 w-full max-w-md space-y-6">
@@ -68,7 +115,7 @@ export default function RegisterPage({ onSwitchToLogin }) {
           </div>
         )}
 
-        <form onSubmit={handleRegister} className="space-y-4">
+        <form onSubmit={handleRegister} className="space-y-4" noValidate>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Full Name
@@ -76,11 +123,25 @@ export default function RegisterPage({ onSwitchToLogin }) {
             <input
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={handleNameChange}
+              onBlur={() =>
+                setFieldErrors((current) => ({
+                  ...current,
+                  name: validateName(name),
+                }))
+              }
+              aria-invalid={Boolean(fieldErrors.name)}
+              autoComplete="name"
+              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.name
+                  ? "border-red-300 focus:ring-red-500"
+                  : "focus:ring-indigo-500"
+              }`}
               placeholder="Your Name"
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.name}</p>
+            )}
           </div>
 
           <div>
@@ -90,11 +151,25 @@ export default function RegisterPage({ onSwitchToLogin }) {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={handleEmailChange}
+              onBlur={() =>
+                setFieldErrors((current) => ({
+                  ...current,
+                  email: validateEmail(email),
+                }))
+              }
+              aria-invalid={Boolean(fieldErrors.email)}
+              autoComplete="email"
+              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.email
+                  ? "border-red-300 focus:ring-red-500"
+                  : "focus:ring-indigo-500"
+              }`}
               placeholder="you@example.com"
             />
+            {fieldErrors.email && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.email}</p>
+            )}
           </div>
 
           <div>
@@ -104,11 +179,34 @@ export default function RegisterPage({ onSwitchToLogin }) {
             <input
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              onChange={handlePasswordChange}
+              onBlur={() =>
+                setFieldErrors((current) => ({
+                  ...current,
+                  password: validateStrongPassword(password),
+                }))
+              }
+              aria-invalid={Boolean(fieldErrors.password)}
+              autoComplete="new-password"
+              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
+                fieldErrors.password
+                  ? "border-red-300 focus:ring-red-500"
+                  : "focus:ring-indigo-500"
+              }`}
               placeholder="Minimum 6 characters"
             />
+            {fieldErrors.password && (
+              <p className="mt-1 text-sm text-red-600">
+                {fieldErrors.password}
+              </p>
+            )}
+            {!fieldErrors.password && (
+              <p className="mt-1 text-xs text-gray-500">
+                Use 6+ characters with uppercase, lowercase, a number, and a
+                special character. Spaces and unsupported characters are not
+                allowed.
+              </p>
+            )}
           </div>
 
           <button

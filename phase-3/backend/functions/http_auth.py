@@ -27,9 +27,29 @@ def register_auth_functions(app: func.FunctionApp):
             if not email or not password:
                 return json_response({'error': 'Email and password required'}, 400, req=req)
             
-            if len(password) < 6:
-                return json_response({'error': 'Password must be at least 6 characters'}, 400, req=req)
+            # Password requirements
+            if len(password) < 8:
+                return json_response({'error': 'Password must be at least 8 characters'}, 400, req=req)
             
+            # Allowed special characters — restricted to a safe, well-known set to avoid
+            # shell injection, HTML injection, or encoding surprises.
+            ALLOWED_SPECIAL = r'!@#$%^&*()_+\-=\[\]{};:,.<>?'
+
+            if not re.search(r'[A-Z]', password):
+                return json_response({'error': 'Password must contain at least one uppercase letter'}, 400, req=req)
+
+            if not re.search(r'[a-z]', password):
+                return json_response({'error': 'Password must contain at least one lowercase letter'}, 400, req=req)
+
+            if not re.search(r'\d', password):
+                return json_response({'error': 'Password must contain at least one number'}, 400, req=req)
+
+            if not re.search(rf'[{ALLOWED_SPECIAL}]', password):
+                return json_response({'error': 'Password must contain at least one special character (!@#$%^&*()_+-=[];:,.<>?{})'}, 400, req=req)
+
+            if re.search(rf'[^A-Za-z\d{ALLOWED_SPECIAL}]', password):
+                return json_response({'error': 'Password contains disallowed characters'}, 400, req=req)
+                        
 
             # Basic email format validation — catches obvious garbage before hitting the DB.
             # We use a simple regex, not a full RFC 5321 validator (those are overkill).

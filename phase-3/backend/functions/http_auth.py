@@ -203,7 +203,7 @@ def register_auth_functions(app: func.FunctionApp):
                     'email': user_data['email'],
                     'name': user_data['name']
                 }
-            })
+            }, req=req)
             
         except ValueError as e:
             return json_response({'error': str(e)}, 401, req=req)

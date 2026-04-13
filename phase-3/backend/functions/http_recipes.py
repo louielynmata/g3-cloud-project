@@ -4,9 +4,7 @@ import logging
 import azure.functions as func
 from utils.middleware import json_response, handle_cors_preflight
 from utils.blob_storage import download_csv_from_blob
-from utils.data_processor import search_recipes
-import pandas as pd
-from io import StringIO
+from utils.data_processor import clean_and_process_data, search_recipes
 from utils.auth_utils import require_auth
 
 def register_recipes_function(app: func.FunctionApp):
@@ -51,8 +49,10 @@ def register_recipes_function(app: func.FunctionApp):
                 # Cleaned file doesn't exist yet — try the original
                 csv_content = download_csv_from_blob('All_Diets.csv')
 
-            # Parse into DataFrame
-            df = pd.read_csv(StringIO(csv_content))
+            # Use the shared cleaning step so cards get normalized fields
+            # like calories and cuisine even when the raw CSV shape changes.
+            processed = clean_and_process_data(csv_content)
+            df = processed['cleaned_df']
 
             # Delegate filtering + pagination to the shared utility
             # search_recipes() is already implemented in data_processor.py

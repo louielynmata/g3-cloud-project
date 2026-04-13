@@ -48,3 +48,11 @@ export async function loadRecipes({
 
   return apiRequest(`/api/recipes?${params.toString()}`);
 }
+
+export async function loadClusters() {
+  const raw = await apiRequest("/api/clusters");
+
+  return {
+    clusters: raw.clusters ?? [],
+  };
+}

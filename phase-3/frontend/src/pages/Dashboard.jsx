@@ -8,7 +8,11 @@ import BarChart from "../components/BarChart";
 import CleanupConfirmModal from "../components/CleanupConfirmModal";
 import LineChart from "../components/LineChart";
 import PieChart from "../components/PieChart";
-import { loadAnalytics, loadRecipes } from "../services/api/analytics";
+import {
+  loadAnalytics,
+  loadClusters,
+  loadRecipes,
+} from "../services/api/analytics";
 import filterData from "../utils/filter-data";
 import {
   getDietSearchError,
@@ -29,6 +33,10 @@ export default function Dashboard() {
   const [recipesData, setRecipesData] = useState(null);
   const [recipesLoading, setRecipesLoading] = useState(false);
   const [recipesError, setRecipesError] = useState("");
+  const [clusterData, setClusterData] = useState([]);
+  const [clustersLoading, setClustersLoading] = useState(false);
+  const [clusterError, setClusterError] = useState("");
+  const [hasLoadedClusters, setHasLoadedClusters] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const [searchError, setSearchError] = useState("");
@@ -280,8 +288,21 @@ export default function Dashboard() {
   }
 
   function handleGetClustersClick() {
-    // TODO: connect this button when a clusters endpoint is added.
-    setActionMessage("Clusters are not available in the backend yet.");
+    setClustersLoading(true);
+    setClusterError("");
+    setHasLoadedClusters(true);
+    setActionMessage("Loading clusters...");
+
+    loadClusters()
+      .then((result) => {
+        setClusterData(result.clusters || []);
+        setActionMessage("Clusters loaded.");
+      })
+      .catch((err) => {
+        setClusterError(err.message || "Failed to load clusters");
+        setActionMessage("");
+      })
+      .finally(() => setClustersLoading(false));
   }
 
   function handleGoogleCardClick() {
@@ -350,6 +371,14 @@ export default function Dashboard() {
       { length: endPage - adjustedStartPage + 1 },
       (_, index) => adjustedStartPage + index,
     );
+  }
+
+  function formatCalories(value) {
+    if (value === null || value === undefined || Number.isNaN(Number(value))) {
+      return "N/A";
+    }
+
+    return Number(value).toFixed(2).replace(/\.?0+$/, "");
   }
 
   // Return JSX
@@ -550,7 +579,7 @@ export default function Dashboard() {
                       Diet Type: {recipe.diet_type || "Not provided"}
                     </p>
                     <p className="text-sm text-gray-500">
-                      Calories: {recipe.calories || "N/A"}
+                      Calories: {formatCalories(recipe.calories)}
                     </p>
                     <p className="text-sm text-gray-500">
                       Cuisine: {recipe.cuisine || "N/A"}
@@ -559,6 +588,84 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-gray-900">
+            Cluster Results
+          </h2>
+
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            {clustersLoading && (
+              <p className="text-sm text-gray-500">Loading clusters...</p>
+            )}
+
+            {!clustersLoading && clusterError && (
+              <p className="text-sm text-red-500">{clusterError}</p>
+            )}
+
+            {!clustersLoading &&
+              !clusterError &&
+              !hasLoadedClusters &&
+              clusterData.length === 0 && (
+                <p className="text-sm text-gray-500">
+                  Click Get Clusters to load simple recipe clusters.
+                </p>
+              )}
+
+            {!clustersLoading &&
+              !clusterError &&
+              hasLoadedClusters &&
+              clusterData.length === 0 && (
+                <p className="text-sm text-gray-500">
+                  No cluster data was returned by the backend.
+                </p>
+              )}
+
+            {!clustersLoading &&
+              !clusterError &&
+              clusterData.length > 0 && (
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {clusterData.map((cluster) => (
+                    <div
+                      key={cluster.clusterId}
+                      className="rounded-lg border bg-gray-50 p-4"
+                    >
+                      <h3 className="font-semibold text-gray-900">
+                        {cluster.label}
+                      </h3>
+                      <p className="mt-2 text-sm text-gray-500">
+                        Cluster ID: {cluster.clusterId}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Recipes: {cluster.recipeCount}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Avg Calories: {cluster.averageCalories}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Avg Protein: {cluster.averageProtein ?? "N/A"}
+                      </p>
+
+                      {cluster.items?.length > 0 && (
+                        <div className="mt-3">
+                          <p className="text-sm font-medium text-gray-700">
+                            Sample Recipes
+                          </p>
+                          <ul className="mt-2 space-y-2 text-sm text-gray-500">
+                            {cluster.items.map((item, index) => (
+                              <li key={`${cluster.clusterId}-${index}`}>
+                                {item.recipe_name} ({item.calories ?? "N/A"} cal)
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
           </div>
         </section>
 

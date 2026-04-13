@@ -120,6 +120,68 @@ def generate_analysis_results(df):
     }
 
 
+def generate_cluster_results(df):
+    """
+    Generate simple cluster-style groupings from the dataset.
+    We keep this by grouping recipes into
+    lower / mid / higher calorie buckets.
+    """
+    if 'calories' not in df.columns or df.empty:
+        return {'clusters': []}
+
+    working_df = df.copy()
+    working_df['calories'] = pd.to_numeric(working_df['calories'], errors='coerce')
+    working_df = working_df[working_df['calories'].notna()].copy()
+
+    if working_df.empty:
+        return {'clusters': []}
+
+    cluster_labels = ['Lower Calories', 'Balanced', 'Higher Calories']
+
+    try:
+        working_df['cluster_label'] = pd.qcut(
+            working_df['calories'],
+            q=min(3, working_df['calories'].nunique()),
+            labels=cluster_labels[:min(3, working_df['calories'].nunique())],
+            duplicates='drop'
+        )
+    except ValueError:
+        working_df['cluster_label'] = 'Balanced'
+
+    clusters = []
+    grouped = working_df.groupby('cluster_label', observed=False)
+
+    for cluster_id, (label, group) in enumerate(grouped, start=1):
+        if pd.isna(label):
+            continue
+
+        sample_items = []
+        for _, row in group.head(5).iterrows():
+            sample_items.append({
+                'recipe_name': row.get('recipe_name', 'Unknown Recipe'),
+                'diet_type': row.get('diet_type', 'Unknown'),
+                'calories': int(round(row['calories'])) if pd.notna(row['calories']) else None,
+                'cuisine': row.get('cuisine', 'N/A')
+            })
+
+        average_protein = None
+        if 'protein' in group.columns:
+            protein_values = pd.to_numeric(group['protein'], errors='coerce').dropna()
+            if not protein_values.empty:
+                average_protein = round(float(protein_values.mean()), 1)
+
+        clusters.append({
+            'clusterId': cluster_id,
+            'label': str(label),
+            'recipeCount': int(len(group)),
+            'averageCalories': int(round(group['calories'].mean())),
+            'averageProtein': average_protein,
+            'items': sample_items
+        })
+
+    return {'clusters': clusters}
+
+
 def search_recipes(df, query=None, diet_type=None, cuisine=None, page=1, per_page=10):
     """
     Search and filter recipes with pagination

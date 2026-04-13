@@ -155,7 +155,7 @@ export default function Dashboard() {
 
   // Apply filtering to all datasets using indices
   // Use the helper function
-  const filteredData = filterData(analytics, selectedDiet);
+  const filteredData = filterData(analytics, selectedDiet, searchTerm);
   const filteredLabels = filteredData.labels;
 
   const filteredCalories = filteredData.calories;
@@ -200,8 +200,7 @@ export default function Dashboard() {
     ],
   };
 
-  // Build simple heatmap rows from the analytics arrays we already have.
-  // This keeps the heatmap student-friendly and avoids needing a new library.
+  // Build simple heatmap rows from the analytics arrays
   const heatmapRows = [
     { label: "Calories", values: filteredCalories },
     { label: "Weight", values: filteredWeight },

@@ -1,6 +1,19 @@
 import pandas as pd
 import logging
+import re
 from io import StringIO
+
+
+def normalize_column_name(column_name):
+    """Map dataset-specific column names into the simple names the app expects."""
+    normalized = re.sub(r'[^a-z0-9]+', '_', column_name.strip().lower()).strip('_')
+    aliases = {
+        'cuisine_type': 'cuisine',
+        'protein_g': 'protein',
+        'carbs_g': 'carbs',
+        'fat_g': 'fat',
+    }
+    return aliases.get(normalized, normalized)
 
 
 def clean_and_process_data(csv_content):
@@ -13,7 +26,13 @@ def clean_and_process_data(csv_content):
     logging.info(f'Raw data: {len(df)} rows, columns: {list(df.columns)}')
     
     # Normalize column names
-    df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+    df.columns = [normalize_column_name(column) for column in df.columns]
+
+    # Derive calories from macros when the CSV does not provide a calories column.
+    if 'calories' not in df.columns and all(col in df.columns for col in ['protein', 'carbs', 'fat']):
+        for col in ['protein', 'carbs', 'fat']:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
+        df['calories'] = (df['protein'] * 4) + (df['carbs'] * 4) + (df['fat'] * 9)
     
     # Data cleaning steps
     initial_count = len(df)
@@ -110,7 +129,7 @@ def search_recipes(df, query=None, diet_type=None, cuisine=None, page=1, per_pag
     # Text search across multiple fields
     if query:
         query = query.lower()
-        search_cols = ['recipe_name', 'ingredients', 'description', 'cuisine']
+        search_cols = ['recipe_name', 'diet_type', 'ingredients', 'description', 'cuisine']
         available_cols = [c for c in search_cols if c in df.columns]
         
         if available_cols:

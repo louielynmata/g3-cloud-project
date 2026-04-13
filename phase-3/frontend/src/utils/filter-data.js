@@ -1,5 +1,5 @@
 //src/utils/filter-data.js
-export default function filterData(analytics, selectedDiet) {
+export default function filterData(analytics, selectedDiet, searchTerm = "") {
   // error handling
   if (!analytics) {
     return {
@@ -10,12 +10,17 @@ export default function filterData(analytics, selectedDiet) {
     };
   }
 
-  const indices =
-    selectedDiet === "All"
-      ? analytics.labels.map((_, i) => i)
-      : analytics.labels
-          .map((l, i) => (l === selectedDiet ? i : -1))
-          .filter((i) => i !== -1);
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const indices = analytics.labels
+    .map((label, i) => ({ label, i }))
+    .filter(({ label }) => selectedDiet === "All" || label === selectedDiet)
+    .filter(
+      ({ label }) =>
+        normalizedSearch === "" ||
+        label.toLowerCase().includes(normalizedSearch),
+    )
+    .map(({ i }) => i);
 
   return {
     labels: indices.map((i) => analytics.labels[i]),

@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { Fragment, useEffect, useState } from "react";
 
 import BarChart from "../components/BarChart";
+import CleanupConfirmModal from "../components/CleanupConfirmModal";
 import LineChart from "../components/LineChart";
 import PieChart from "../components/PieChart";
 import { loadAnalytics, loadRecipes } from "../services/api/analytics";
@@ -32,6 +33,10 @@ export default function Dashboard() {
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const [searchError, setSearchError] = useState("");
   const [twoFactorError, setTwoFactorError] = useState("");
+  const [isCleanupModalOpen, setIsCleanupModalOpen] = useState(false);
+  const [cleanupConfirmation, setCleanupConfirmation] = useState("");
+  const [cleanupError, setCleanupError] = useState("");
+  const [cleanupLoading, setCleanupLoading] = useState(false);
 
   const { user, logout } = useAuth();
 
@@ -285,8 +290,34 @@ export default function Dashboard() {
   }
 
   function handleCleanupClick() {
-    // TODO: connect this button when a cleanup endpoint exists.
-    setActionMessage("Cleanup action is not available yet.");
+    setCleanupConfirmation("");
+    setCleanupError("");
+    setIsCleanupModalOpen(true);
+  }
+
+  function closeCleanupModal() {
+    if (cleanupLoading) {
+      return;
+    }
+
+    setIsCleanupModalOpen(false);
+    setCleanupConfirmation("");
+    setCleanupError("");
+  }
+
+  async function confirmCleanup() {
+    setCleanupError("");
+    setCleanupLoading(true);
+
+    try {
+      setActionMessage(
+        "Delete confirmed in the UI only. No Azure resources were deleted.",
+      );
+      setIsCleanupModalOpen(false);
+      setCleanupConfirmation("");
+    } finally {
+      setCleanupLoading(false);
+    }
   }
 
   function goToPreviousPage() {
@@ -324,6 +355,17 @@ export default function Dashboard() {
   // Return JSX
   return (
     <main className="min-h-screen bg-gray-100">
+      <CleanupConfirmModal
+        isOpen={isCleanupModalOpen}
+        value={cleanupConfirmation}
+        error={cleanupError}
+        isSubmitting={cleanupLoading}
+        confirmationText="DELETE"
+        onChange={(e) => setCleanupConfirmation(e.target.value)}
+        onCancel={closeCleanupModal}
+        onConfirm={confirmCleanup}
+      />
+
       <PageHeader />
 
       <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
@@ -592,7 +634,7 @@ export default function Dashboard() {
 
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <p className="text-sm text-gray-600">
-              Use this area for future cloud cleanup actions after deployment.
+              Show a confirmation step before any future cloud cleanup action.
             </p>
             <button
               className="mt-4 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
